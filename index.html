@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THGP — Turkana Health & Genomics Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #FAF4E8;
+      --sand:       #E8D5B0;
+      --dune:       #D4B896;
+      --terracotta: #C4622D;
+      --rust:       #8C3A16;
+      --sienna:     #D4855A;
+      --sage:       #7A9B76;
+      --rose:       #C98B78;
+      --ink:        #2E1D12;
+      --muted:      #7A6352;
+      --section-gap: 120px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Karla', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+    }
+    nav.scrolled {
+      background: var(--cream);
+      border-bottom-color: var(--sand);
+      box-shadow: 0 2px 24px rgba(46,29,18,0.08);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.4s;
+    }
+    nav.scrolled .nav-logo { color: var(--ink); }
+    .nav-logo span { color: var(--sienna); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav.scrolled .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--sienna); }
+
+    /* ── HERO ─────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding-top: 80px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to left, rgba(10,6,2,0.65) 0%, rgba(10,6,2,0.15) 55%, transparent 100%),
+        linear-gradient(to top, rgba(10,6,2,0.6) 0%, transparent 50%);
+    }
+    .hero-left {
+      position: relative;
+      z-index: 2;
+      padding: 80px 8% 100px 8%;
+      width: 100%;
+      text-align: left;
+    }
+    .hero-text-block {
+      max-width: 620px;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: oklch(88% 0.06 200);
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 5.5vw, 90px);
+      font-weight: 300;
+      line-height: 1.05;
+      color: #fff;
+      margin-bottom: 36px;
+      letter-spacing: -0.01em;
+    }
+    .hero-title em { font-style: italic; color: oklch(88% 0.06 200); }
+    .hero-desc {
+      font-size: 17px;
+      color: rgba(255,255,255,0.72);
+      max-width: 520px;
+      line-height: 1.75;
+      margin-bottom: 48px;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; justify-content: flex-end; position: relative; z-index: 2; }
+    .btn-primary {
+      background: var(--terracotta);
+      color: white;
+      padding: 14px 32px;
+      border: none;
+      font-family: 'Karla', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--rust); }
+    .btn-secondary {
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      padding: 14px 32px;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      font-family: 'Karla', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--terracotta); color: var(--terracotta); }
+    .hero-right {
+      position: relative;
+      background: var(--sand);
+      overflow: hidden;
+      min-height: 100vh;
+    }
+    .hero-image-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero-stripes {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        135deg,
+        transparent,
+        transparent 24px,
+        rgba(196,98,45,0.07) 24px,
+        rgba(196,98,45,0.07) 25px
+      );
+    }
+    .hero-placeholder-label {
+      position: relative;
+      font-family: 'Karla', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-align: center;
+      padding: 0 40px;
+    }
+    .hero-stat-bar {
+      position: absolute;
+      bottom: 40px; left: 40px;
+      display: flex; gap: 40px;
+    }
+    .hero-stat { }
+    .hero-stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+    }
+    .hero-stat-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-top: 4px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    /* ── SECTION SHARED ───────────────────────────────── */
+    section { padding: var(--section-gap) 56px; }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 60px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    .section-title em { font-style: italic; color: var(--terracotta); }
+    .section-intro {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 600px;
+      line-height: 1.75;
+    }
+    .divider {
+      width: 48px;
+      height: 2px;
+      background: var(--terracotta);
+      margin: 32px 0;
+    }
+
+    /* ── ABOUT ────────────────────────────────────────── */
+    #about { background: var(--ink); color: var(--cream); }
+    #about .section-label { color: var(--sienna); }
+    #about .section-title { color: var(--cream); }
+    #about .section-title em { color: var(--sienna); }
+    #about .section-intro { color: var(--sand); }
+    #about .divider { background: var(--sienna); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      margin-top: 64px;
+      align-items: start;
+    }
+    .about-pillars { display: flex; flex-direction: column; gap: 32px; }
+    .pillar {
+      padding: 28px 32px;
+      border: 1px solid rgba(232,213,176,0.15);
+      background: rgba(232,213,176,0.04);
+    }
+    .pillar-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 300;
+      color: var(--sienna);
+      margin-bottom: 8px;
+    }
+    .pillar-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .pillar-desc { font-size: 14px; color: var(--dune); line-height: 1.65; }
+    .about-image-col { position: relative; }
+    .about-img-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: rgba(232,213,176,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-stripes {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 20px,
+        rgba(232,213,176,0.04) 20px,
+        rgba(232,213,176,0.04) 21px
+      );
+    }
+    .about-img-label {
+      position: relative;
+      font-family: 'Karla', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--dune);
+      text-align: center;
+      padding: 0 24px;
+    }
+    .about-caption {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--dune);
+      font-style: italic;
+    }
+
+    /* ── RESEARCH ─────────────────────────────────────── */
+    #research {
+      background: var(--cream);
+      position: relative;
+    }
+    .research-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('uploads/IMG_2771.jpeg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+      margin-bottom: 48px;
+    }
+    .filter-btn {
+      padding: 8px 20px;
+      font-family: 'Karla', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--dune);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: white;
+    }
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .research-card {
+      background: white;
+      padding: 36px 32px;
+      border-left: 3px solid transparent;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .research-card:hover {
+      border-left-color: var(--terracotta);
+      transform: translateX(4px);
+    }
+    .card-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .card-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+    .card-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--sand);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-year { font-size: 12px; color: var(--dune); }
+    .card-arrow {
+      font-size: 18px;
+      color: var(--terracotta);
+      transform: translateX(0);
+      transition: transform 0.2s;
+    }
+    .research-card:hover .card-arrow { transform: translateX(6px); }
+
+    /* ── TEAM ─────────────────────────────────────────── */
+    #team { background: var(--sand); }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 56px;
+    }
+    @media (min-width: 1200px) {
+      .team-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .team-card {
+      background: var(--cream);
+      overflow: hidden;
+      transition: transform 0.2s;
+      position: relative;
+    }
+    .team-card:hover { transform: translateY(-4px); }
+    .team-bio-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      color: var(--sand);
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+      opacity: 0;
+      transition: opacity 0.25s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .team-card:hover .team-bio-overlay { opacity: 1; }
+    .team-photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: var(--dune);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .team-photo-stripes {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 16px,
+        rgba(196,98,45,0.06) 16px,
+        rgba(196,98,45,0.06) 17px
+      );
+    }
+    .team-photo-label {
+      position: relative;
+      font-size: 10px;
+      font-family: monospace;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
+      padding: 0 12px;
+    }
+    .team-info { padding: 20px 20px 24px; }
+    .team-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .team-role { font-size: 12px; color: var(--terracotta); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+    .team-affil { font-size: 13px; color: var(--muted); }
+
+    /* ── PUBLICATIONS ─────────────────────────────────── */
+    #publications { background: var(--cream); }
+    .pub-grid {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .pub-card {
+      background: white;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .pub-card:hover { transform: translateY(-4px); }
+    .pub-figure {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--sand);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pub-figure-stripes {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        135deg,
+        transparent,
+        transparent 18px,
+        rgba(196,98,45,0.06) 18px,
+        rgba(196,98,45,0.06) 19px
+      );
+    }
+    .pub-figure-label {
+      position: relative;
+      font-size: 10px;
+      font-family: monospace;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
+      padding: 0 16px;
+      line-height: 1.6;
+    }
+    .pub-figure-journal {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: var(--terracotta);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+    }
+    .pub-card-body { padding: 24px 24px 28px; flex: 1; display: flex; flex-direction: column; }
+    .pub-card-year { font-size: 11px; color: var(--terracotta); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+    .pub-card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-bottom: 10px;
+      flex: 1;
+    }
+    .pub-card-authors { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .pub-card-journal { font-size: 12px; color: var(--terracotta); font-style: italic; margin-bottom: 16px; }
+    .pub-card-link {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .pub-card:hover .pub-card-link { gap: 10px; }
+    .pub-card-link span { transition: transform 0.2s; }
+    .pub-card:hover .pub-card-link span { transform: translateX(4px); }
+
+    /* ── NEWS TILES ───────────────────────────────────── */
+    #news { background: var(--ink); overflow: hidden; }
+    #news .section-label { color: var(--sienna); }
+    #news .section-title { color: var(--cream); }
+    #news .section-title em { color: var(--sienna); }
+    #news .divider { background: var(--sienna); }
+    .news-carousel-wrap {
+      position: relative;
+      margin-top: 48px;
+    }
+    .news-carousel {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+    .news-carousel:active { cursor: grabbing; }
+    .news-carousel::-webkit-scrollbar { display: none; }
+    .news-tile {
+      flex: 0 0 320px;
+      height: 440px;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      display: block;
+      background: var(--muted);
+    }
+    .news-tile img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.4s ease;
+    }
+    .news-tile:hover img { transform: scale(1.04); }
+    .news-tile-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(46,29,18,0.92) 0%, rgba(46,29,18,0.3) 50%, transparent 100%);
+    }
+    .news-tile-body {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px 24px;
+    }
+    .news-tile-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sienna);
+      margin-bottom: 10px;
+    }
+    .news-tile-date {
+      font-size: 11px;
+      color: var(--dune);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .news-tile-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.25;
+    }
+    .news-tile-video-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--sienna);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .news-carousel-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+      justify-content: flex-end;
+    }
+    .nav-btn {
+      width: 44px; height: 44px;
+      border: 1.5px solid rgba(232,213,176,0.25);
+      background: transparent;
+      color: var(--sand);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { border-color: var(--sienna); color: var(--sienna); background: rgba(212,133,90,0.08); }
+
+    /* ── PODCAST ──────────────────────────────────────── */
+    #podcast { background: var(--ink); color: var(--cream); }
+    #podcast .section-label { color: var(--sienna); }
+    #podcast .section-title { color: var(--cream); }
+    #podcast .section-title em { color: var(--sienna); }
+    #podcast .divider { background: var(--sienna); }
+    .podcast-coming {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .podcast-art {
+      aspect-ratio: 1;
+      background: rgba(232,213,176,0.06);
+      border: 1px solid rgba(232,213,176,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .podcast-art > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.25;
+    }
+    .podcast-art-stripes {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 20px,
+        rgba(212,133,90,0.04) 20px,
+        rgba(212,133,90,0.04) 21px
+      );
+    }
+    .podcast-art-icon {
+      position: relative;
+      width: 72px; height: 72px;
+      border: 2px solid var(--sienna);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .podcast-art-triangle {
+      width: 0; height: 0;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      border-left: 24px solid var(--sienna);
+      margin-left: 4px;
+    }
+    .podcast-art-label {
+      position: relative;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--dune);
+    }
+    .podcast-info { }
+    .podcast-badge {
+      display: inline-block;
+      background: var(--sienna);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      margin-bottom: 28px;
+    }
+    .podcast-desc { font-size: 16px; color: var(--sand); line-height: 1.8; margin-bottom: 32px; }
+    .podcast-notify {
+      display: flex;
+      gap: 0;
+      max-width: 400px;
+    }
+    .podcast-notify input {
+      flex: 1;
+      background: rgba(232,213,176,0.06);
+      border: 1px solid rgba(232,213,176,0.2);
+      border-right: none;
+      color: var(--cream);
+      font-family: 'Karla', sans-serif;
+      font-size: 14px;
+      padding: 12px 16px;
+      outline: none;
+    }
+    .podcast-notify input::placeholder { color: rgba(232,213,176,0.3); }
+    .podcast-notify button {
+      background: var(--sienna);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-family: 'Karla', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .podcast-notify button:hover { background: var(--terracotta); }
+
+    /* ── PARTNERS ─────────────────────────────────────── */
+    #partners {
+      background: var(--cream);
+      position: relative;
+    }
+    .partners-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('uploads/IMG_2759.jpeg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.05;
+      pointer-events: none;
+    }
+    .partners-grid {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .partner-card {
+      background: white;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background 0.2s;
+    }
+    .partner-card:hover { background: var(--sand); }
+    .partner-logo-placeholder {
+      width: 100%;
+      height: 56px;
+      background: var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-family: monospace;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .partner-card:hover .partner-logo-placeholder { background: var(--dune); }
+    .partner-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .partner-type { font-size: 11px; color: var(--terracotta); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .partner-country { font-size: 12px; color: var(--muted); }
+
+    /* ── CONTACT ──────────────────────────────────────── */
+    #contact {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    #contact .section-label { color: var(--sienna); }
+    #contact .section-title { color: var(--cream); }
+    #contact .section-title em { color: var(--sienna); }
+    #contact .divider { background: var(--sienna); }
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      margin-top: 56px;
+    }
+    .contact-info { }
+    .contact-info p { font-size: 16px; color: var(--sand); line-height: 1.75; margin-bottom: 36px; }
+    .contact-details { display: flex; flex-direction: column; gap: 20px; }
+    .contact-detail-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sienna);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .contact-detail-value { font-size: 15px; color: var(--sand); }
+    form { display: flex; flex-direction: column; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dune);
+    }
+    input, textarea, select {
+      background: rgba(232,213,176,0.06);
+      border: 1px solid rgba(232,213,176,0.2);
+      color: var(--cream);
+      font-family: 'Karla', sans-serif;
+      font-size: 15px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(232,213,176,0.3); }
+    input:focus, textarea:focus { border-color: var(--sienna); }
+    textarea { height: 120px; }
+    .form-success {
+      background: rgba(122,155,118,0.15);
+      border: 1px solid var(--sage);
+      color: var(--sage);
+      padding: 16px 20px;
+      font-size: 14px;
+    }
+
+    /* ── FOOTER ───────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid rgba(232,213,176,0.1);
+      padding: 32px 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+    .footer-logo span { color: var(--sienna); }
+    .footer-copy { font-size: 12px; color: var(--muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 12px; color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--sienna); }
+
+    @media (max-width: 900px) {
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .about-grid, .contact-layout { grid-template-columns: 1fr; gap: 48px; }
+      .research-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      nav { padding: 16px 24px; }
+      section { padding: 80px 24px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+
+
+
+
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentColor": "#C4622D",
+  "heroTitle": "The Turkana Health and Genomics Project",
+  "showStats": true,
+  "teamColumns": 4,
+  "theme": "warm"
+} /*EDITMODE-END*/;
+
+/* ── DATA ───────────────────────────────────────────── */
+const RESEARCH_TOPICS = ["All", "Genomic Adaptation", "Cardiometabolic Health", "Evolutionary Mismatch", "Socioeconomic Health", "Lifestyle Transition"];
+
+const RESEARCH_CARDS = [
+{ tag: "Genomic Adaptation", title: "Adaptations to Water Stress & Pastoralism", desc: "Working with Turkana communities, we sequenced 367 whole genomes and identified eight genomic regions under recent positive selection — including a regulatory element for STC1, a kidney gene involved in the response to dehydration.", year: "2025" },
+{ tag: "Cardiometabolic Health", title: "Urbanization & Cardiometabolic Risk", desc: "Turkana who move to cities shift from an ancestral high-protein, low-carbohydrate diet to processed foods and exhibit dramatically worse cardiometabolic health — including higher rates of obesity, diabetes, and cardiovascular disease.", year: "2020" },
+{ tag: "Evolutionary Mismatch", title: "Evolutionary Mismatch & Disease Susceptibility", desc: "Noncommunicable diseases are rising worldwide. We apply an evolutionary mismatch framework to understand why traits that were once adaptive may now predispose populations to disease as environments rapidly change.", year: "2023" },
+{ tag: "Socioeconomic Health", title: "Socioeconomic Gradients in Health", desc: "Higher wealth predicts better health among pastoralist Turkana, but worse cardiometabolic health among urban Turkana — demonstrating that social determinants of health are deeply context-dependent.", year: "2021" },
+{ tag: "Lifestyle Transition", title: "Genotype × Environment Interactions", desc: "Loci with a history of positive selection in the Turkana show genotype-by-environment interactions: alleles that were protective under ancestral conditions may become risk factors under modern lifestyles.", year: "2023" },
+{ tag: "Genomic Adaptation", title: "STC1 & Renal Physiology in Arid Populations", desc: "About 90% of traditional Turkana assessed were clinically dehydrated but generally healthy. STC1 — induced by antidiuretic hormone — is under strong recent selection and is associated with urea levels, revealing a novel axis of desert adaptation.", year: "2025" }];
+
+
+const TEAM = [
+{ cat: "PI", name: "Dr. Julien F. Ayroles", role: "Co-Principal Investigator", affil: "UC Berkeley", photo: "uploads/Julien Ayroles.jpeg", bio: "Senior researcher and co-PI. Professor of Integrative Biology at UC Berkeley. Conceived the project with Dr. Martins in 2017." },
+{ cat: "PI", name: "Dr. Amanda J. Lea", role: "Co-Principal Investigator", affil: "Vanderbilt University", photo: "uploads/Screenshot 2026-04-28 at 4.32.44 PM.png", bio: "Co-PI and first author on the landmark Science paper on Turkana genomic adaptation. Based at Vanderbilt, Dr. Lea leads genomics, fieldwork, and analysis." },
+{ cat: "PI", name: "Dr. Dino J. Martins", role: "Co-Principal Investigator", affil: "Turkana Basin Institute", photo: "uploads/Dino martins photo.jpg", bio: "Director of the Turkana Basin Institute. Co-conceived the projectt and leads on-the-ground partnerships with Turkana communities." },
+{ cat: "Trainee", name: "Emma Gerlinger", photo: "uploads/Emma-105fb079.jpg", role: "Computational Biology PhD", affil: "UC Berkeley", bio: "Graduate student in the Ayroles lab studying genetic adaptation to extreme environments and the impact of lifestyle change on health." },
+{ cat: "Trainee", name: "John Kahumbu", photo: "uploads/John. Kahumbu-15e24d67.jpg", role: "Research Collaborator", affil: "Harvard University", bio: "BSc Microbiology & Biotechnology (Univ. of Nairobi). Core THGP member since 2021 studying the gut microbiome of pastoralist populations. Now a PhD student at Harvard." },
+{ cat: "Trainee", name: "Patriciah Kinyua", photo: "uploads/Patriciah.jpg", role: "Assistant Research Scientist", affil: "KEMRI / Vanderbilt", bio: "MSc student at JKUAT and researcher at KEMRI. Studies prevalence and patterns of asthma and allergies among the Turkana, linking immunogenetics with adaptation." },
+{ cat: "Field Team", name: "John Njenga", role: "Nurse & Phlebotomist", affil: "THGP Field Team", bio: "Kenya Registered Nurse with expertise in sample collection and participant care. Plays a pivotal role in the integrity of biological samples for genomic studies." },
+{ cat: "Field Team", name: "Francis Lotukoi", photo: "uploads/Screenshot 2026-04-28 at 4.41.18 PM.png", role: "Research Assistant", affil: "THGP Field Team", bio: "Project driver and community liaison. Assists with translation and is a key point person for community engagement and mobilization across sampling sites." },
+{ cat: "Field Team", name: "John Echwa", photo: "uploads/echwa.jpg", role: "Project Assistant", affil: "THGP Field Team", bio: "IT graduate and member of the Turkana community. Manages data and administers questionnaires, bringing local knowledge and cultural context to the work." },
+{ cat: "Field Team", name: "Boniface Mukoma", photo: "uploads/Boniface-2d02fb36.jpg", role: "Research Assistant", affil: "THGP Field Team", bio: "Member of the THGP field team based in Turkana County, supporting research operations across sampling locations." },
+{ cat: "Collaborator", name: "Dr. Michael Gurven", role: "Collaborator", affil: "UC Santa Barbara", photo: "uploads/Micheal_gurven.jpg", bio: "Professor of Anthropology at UCSB. Brings expertise in human life history, health, and subsistence-level populations to THGP." },
+{ cat: "PI", name: "Dr. Sospeter Njeru", role: "Principal Investigator", affil: "Kenya Medical Research Institute", bio: "Kenyan PI bringing essential institutional and local leadership to THGP's work across Turkana County.", photo: "uploads/Sospeter photo.jpeg" },
+{ cat: "Collaborator", name: "Dr. Ian Wallace", role: "Collaborator", affil: "University of New Mexico", photo: "uploads/wallace.jpg", bio: "Collaborator at the University of New Mexico contributing expertise to THGP's interdisciplinary research program." },
+{ cat: "Collaborator", name: "Dr. Joshua Tremblay", role: "Collaborator", affil: "THGP", photo: "uploads/Joshua tremblay.jpg", bio: "Collaborator contributing to THGP's research on health and adaptation in the Turkana." },
+{ cat: "Collaborator", name: "Dr. Fred Omengo", role: "Collaborator", affil: "Princeton University", photo: "uploads/Fred Omengo.jpg", bio: "Collaborator at Princeton University contributing to THGP's interdisciplinary research program." }];
+
+
+const PUBLICATIONS = [
+{ year: "2025", title: "Adaptations to water stress and pastoralism in the Turkana of northwest Kenya", authors: "Lea AJ, Caldas IV, Garske KM, Gerlinger ER, Echwa J, Gurven M, Kamau J, Martins DJ, Ayroles JF et al.", journal: "Science", href: "https://doi.org/10.1126/science.adv2467", cover: "uploads/Science cover.png" },
+{ year: "2025", title: "Mapping Drinking-Water Risk in Turkana to Guide Intervention", authors: "Omengo F, Njeru S, Wolf S, Ayroles JF, Niespolo E", journal: "bioRxiv – Preprint", href: "https://doi.org/10.1101/2025.04.22.649991", cover: "uploads/Fig 2.png" },
+{ year: "2023", title: "Applying an evolutionary mismatch framework to understand disease susceptibility", authors: "Lea AJ, Clark AG, Dahl AW, Devinsky O, Garcia AR, Golden CD, Kamau J, Martins DJ, Gurven M, Lieberman DE, Ayroles JF et al.", journal: "PLOS Biology", href: "https://doi.org/10.1371/journal.pbio.3002311" },
+{ year: "2021", title: "Socioeconomic status effects on health vary between rural and urban Turkana", authors: "Lea AJ, Waigwa C, Muhoya B, Lotukoi F, Peng J, Henry LP, Kamau J, Martins D, Gurven M, Ayroles JF", journal: "Evolution, Medicine, and Public Health", href: "https://doi.org/10.1093/emph/eoab039" },
+{ year: "2020", title: "Urbanization and market integration have strong, nonlinear effects on cardiometabolic health in the Turkana", authors: "Lea AJ, Martins D, Kamau J, Gurven M, Ayroles JF", journal: "Science Advances", href: "https://doi.org/10.1126/sciadv.abb1430" }];
+
+
+/* ── COMPONENTS ─────────────────────────────────────── */
+
+function Nav({ scrolled }) {
+  const links = [
+  { label: "Research", id: "research" },
+  { label: "Research", id: "team" },
+  { label: "Publications", id: "publications" },
+  { label: "News", id: "news" },
+  { label: "Podcast", id: "podcast" },
+  { label: "Partners", id: "partners" },
+  { label: "Contact", id: "contact" }];
+
+  return (
+    <nav className={scrolled ? "scrolled" : ""}>
+      <a href="#hero" className="nav-logo">THGP<span></span></a>
+      <ul className="nav-links">
+        {links.map(({ label, id }) =>
+        <li key={id}><a href={`#${id}`}>{label}</a></li>
+        )}
+      </ul>
+    </nav>);
+
+}
+
+function Hero({ tweaks }) {
+  return (
+    <section id="hero" style={{ padding: 0 }}>
+      <img className="hero-bg" src="uploads/image-4.png" alt="Silhouettes of Turkana herders and camels walking at sunset" />
+      <div className="hero-overlay" style={{ opacity: "2", backgroundPosition: "right center" }}></div>
+      <div className="hero-left" style={{ opacity: "2" }}>
+        <div className="hero-text-block">
+          <div className="hero-eyebrow">Turkana Health &amp; Genomics Project</div>
+          <h1 className="hero-title">
+            Turkana Health<br /><em>&amp; Genomics</em>
+          </h1>
+          <p className="hero-desc" style={{ fontWeight: 600 }}>
+            A collaborative, international, and interdisciplinary study of the Turkana people. We are broadly interested in the role genotype, rapid lifestyle change, and the interaction between these two factors play in the development of non-communicable disease. We approach these questions from an evolutionary perspective.
+          </p>
+        </div>
+        <div className="hero-ctas">
+          <a href="#research" className="btn-primary">Explore Research</a>
+          <a href="#publications" className="btn-secondary">Publications</a>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function About() {
+  return (
+    <section id="about">
+      <div className="section-label">The Research</div>
+      <h2 className="section-title">Tracking the health consequences of<br /><em>rapid lifestyle change</em></h2>
+      <div className="divider"></div>
+      <p className="section-intro">The Turkana are one of the largest Nilotic groups in Kenya, with over one million people. Semi-nomadic pastoralists for centuries, they herd camels, cattle, sheep, and  goats across one of the world's most arid landscapes.  Traditionally over 80% of their  diet is derived from animal products.....
+
+      </p>
+      <div className="about-grid">
+        <div className="about-pillars">
+          {[
+          ["01", "Evolutionary Mismatch", "The Turkana offer a rare natural experiment: the same population spans the full spectrum from nomadic pastoralism to urban life. This makes them uniquely powerful for testing how mismatches between ancestral biology and modern environments drive the rise of non-communicable diseases,  from metabolic disorders to cardiovascular disease."],
+          ["02", "Cardiometabolic Transition", "Longitudinal data from 1,226 adults across 44 locations spanning nomadic pastoralists, rural non-pastoralists, and urban Turkana — tracking what happens as ancestral lifestyles give way to modern ones."],
+          ["03", "Community Partnership", "Research conceived with and for Turkana communities. Local chiefs and elders are consulted before any sampling begins. Findings are shared back. Community members are employed as researchers and field staff."]].
+          map(([n, t, d]) =>
+          <div className="pillar" key={n}>
+              <div className="pillar-num">{n}</div>
+              <div className="pillar-title">{t}</div>
+              <p className="pillar-desc">{d}</p>
+            </div>
+          )}
+        </div>
+        <div className="about-image-col">
+          <img
+            src="uploads/Turkana landscape.jpeg"
+            alt="Traditional Turkana dome huts at golden hour in the desert"
+            style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', objectPosition: 'center top', display: 'block' }} />
+          
+          <p className="about-caption">Field work in Turkana County, Kenya — ongoing since April 2019.</p>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Research() {
+  const [active, setActive] = useState("All");
+  const filtered = active === "All" ? RESEARCH_CARDS : RESEARCH_CARDS.filter((c) => c.tag === active);
+  return (
+    <section id="research">
+      <div className="research-bg"></div>
+      <div className="section-label">Focus Areas</div>
+      <h2 className="section-title">Our <em>Research</em></h2>
+      <div className="divider"></div>
+      <p className="section-intro">
+        Spanning genomics, epidemiology, nutrition science, and climate health — our work bridges molecular biology and lived experience.
+      </p>
+      <div className="filter-bar">
+        {RESEARCH_TOPICS.map((t) =>
+        <button key={t} className={`filter-btn${active === t ? " active" : ""}`} onClick={() => setActive(t)}>{t}</button>
+        )}
+      </div>
+      <div className="research-grid">
+        {filtered.map((c, i) =>
+        <div className="research-card" key={i}>
+            <div className="card-tag">{c.tag}</div>
+            <div className="card-title">{c.title}</div>
+            <p className="card-desc">{c.desc}</p>
+            <div className="card-footer">
+              <span className="card-year">{c.year}</span>
+              <span className="card-arrow">→</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>);
+
+}
+
+function Team() {
+  const [filter, setFilter] = React.useState("All");
+  const cats = ["All", "PI", "Collaborator", "Trainee", "Field Team"];
+  const visible = filter === "All" ? TEAM : TEAM.filter((m) => m.cat === filter);
+  return (
+    <section id="team">
+      <div className="section-label">The Team</div>
+      <h2 className="section-title">Meet the <em>Researchers</em></h2>
+      <div className="divider"></div>
+      <p className="section-intro">
+        Scientists, nurses, drivers, and community members — united by a shared commitment to equitable, community-centered science. Hover over a card to read each person's bio.
+      </p>
+      <div className="filter-bar" style={{ marginTop: '32px', marginBottom: '0' }}>
+        {cats.map((c) =>
+        <button key={c} className={`filter-btn${filter === c ? " active" : ""}`} onClick={() => setFilter(c)}>{c}</button>
+        )}
+      </div>
+      <div className="team-grid">
+        {visible.map((m, i) =>
+        <div className="team-card" key={i}>
+            <div className="team-photo">
+              {m.photo ?
+            <img src={m.photo} alt={m.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} /> :
+            <><div className="team-photo-stripes"></div><span className="team-photo-label">photo<br />{m.name.split(" ").pop()}</span></>
+            }
+              {m.bio && <div className="team-bio-overlay">{m.bio}</div>}
+            </div>
+            <div className="team-info">
+              <div className="team-name">{m.name}</div>
+              <div className="team-role">{m.role}</div>
+              <div className="team-affil">{m.affil}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>);
+
+}
+
+function Publications() {
+  return (
+    <section id="publications">
+      <div className="section-label">Selected Work</div>
+      <h2 className="section-title">Publications</h2>
+      <div className="divider"></div>
+      <p className="section-intro">Click any paper to view the full article. Drop in the main figure image for each entry to replace the placeholder.</p>
+      <div className="pub-grid">
+        {PUBLICATIONS.map((p, i) =>
+        <a className="pub-card" href={p.href} key={i} target="_blank" rel="noreferrer">
+            <div className="pub-figure">
+              {p.cover ?
+            <img src={p.cover} alt={`Cover: ${p.journal}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} /> :
+            <>
+                    <div className="pub-figure-stripes"></div>
+                    <div className="pub-figure-label">
+                      main figure<br />
+                      <span style={{ color: "var(--terracotta)" }}>{p.title.split(" ").slice(0, 4).join(" ")}…</span>
+                    </div>
+                  </>
+            }
+              <div className="pub-figure-journal">{p.journal.split("–")[0].trim()}</div>
+            </div>
+            <div className="pub-card-body">
+              <div className="pub-card-year">{p.year}</div>
+              <div className="pub-card-title">{p.title}</div>
+              <div className="pub-card-authors">{p.authors}</div>
+              <div className="pub-card-journal">{p.journal}</div>
+              <div className="pub-card-link">Read paper <span>→</span></div>
+            </div>
+          </a>
+        )}
+      </div>
+    </section>);
+
+}
+
+const NEWS_FEED = [
+{ date: "Apr 2025", tag: "Publication · bioRxiv", title: "Mapping Drinking-Water Risk in Turkana to Guide Intervention", img: "uploads/Fig 2.png", href: "https://doi.org/10.1101/2025.04.22.649991" },
+{ date: "Sep 2025", tag: "Publication · Science", title: "Adaptations to water stress and pastoralism in the Turkana", img: "uploads/Science cover.png", href: "https://doi.org/10.1126/science.adv2467" },
+{ date: "Sep 2025", tag: "Press · UC Berkeley", title: "Genetic study shows what it takes to adapt to desert living", img: "uploads/image-4.png", href: "https://news.berkeley.edu/2025/09/18/genetic-study-of-nomadic-herders-in-kenya-shows-what-it-takes-to-adapt-to-desert-living/" },
+{ date: "Sep 2025", tag: "Press · Vanderbilt", title: "Partnership with Turkana community helps discover genes for desert adaptation", img: "uploads/image-3.png", href: "https://www.vanderbilt.edu/evolution/partnership-with-turkana-community-helps-scientists-discover-genes-involved-in-adaptation-to-desert-living/" },
+{ date: "Sep 2025", tag: "Video · SciShow · 239K Views", title: "SciShow covers THGP's Science paper", img: "uploads/IMG_2726.jpeg", video: "NIxyxx5ROaY" },
+{ date: "Sep 2023", tag: "Publication · PLOS Biology", title: "Applying an evolutionary mismatch framework to understand disease susceptibility", img: "uploads/IMG_2405.jpeg", href: "https://doi.org/10.1371/journal.pbio.3002311" },
+{ date: "Nov 2021", tag: "Publication · Evol Med Public Health", title: "Socioeconomic status effects on health vary between rural and urban Turkana", img: "uploads/IMG_2775.jpeg", href: "https://doi.org/10.1093/emph/eoab039" },
+{ date: "Oct 2020", tag: "Publication · Science Advances", title: "Urbanization has strong, nonlinear effects on cardiometabolic health in the Turkana", img: "uploads/IMG_0498.jpeg", href: "https://doi.org/10.1126/sciadv.abb1430" },
+{ date: "Apr 2018", tag: "Milestone", title: "Field sampling begins in Laikipia County, Kenya", img: "uploads/IMG_2759.jpeg" }];
+
+
+function News() {
+  const carouselRef = React.useRef(null);
+
+  const scroll = (dir) => {
+    if (carouselRef.current) {
+      carouselRef.current.scrollLeft += dir * 340;
+    }
+  };
+
+  // Drag-to-scroll
+  const drag = React.useRef({ down: false, startX: 0, scrollLeft: 0 });
+  const onMouseDown = (e) => {
+    drag.current = { down: true, startX: e.pageX - carouselRef.current.offsetLeft, scrollLeft: carouselRef.current.scrollLeft };
+  };
+  const onMouseMove = (e) => {
+    if (!drag.current.down) return;
+    e.preventDefault();
+    const x = e.pageX - carouselRef.current.offsetLeft;
+    carouselRef.current.scrollLeft = drag.current.scrollLeft - (x - drag.current.startX);
+  };
+  const onMouseUp = () => {drag.current.down = false;};
+
+  return (
+    <section id="news">
+      <div className="section-label">Latest</div>
+      <h2 className="section-title">News &amp; <em>Updates</em></h2>
+      <div className="divider"></div>
+      <div className="news-carousel-wrap">
+        <div
+          className="news-carousel"
+          ref={carouselRef}
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onMouseUp={onMouseUp}
+          onMouseLeave={onMouseUp}>
+          
+          {NEWS_FEED.map((item, i) => {
+            const inner =
+            <>
+                <img src={item.img} alt={item.title} />
+                <div className="news-tile-overlay"></div>
+                <div className="news-tile-body">
+                  <div className="news-tile-tag">{item.tag}</div>
+                  <div className="news-tile-date">{item.date}</div>
+                  <div className="news-tile-title">{item.title}</div>
+                  {item.video && <div className="news-tile-video-badge">▶ Watch on YouTube</div>}
+                </div>
+              </>;
+
+            return item.href ?
+            <a key={i} className="news-tile" href={item.href} target="_blank" rel="noreferrer">{inner}</a> :
+            item.video ?
+            <a key={i} className="news-tile" href={`https://www.youtube.com/watch?v=${item.video}`} target="_blank" rel="noreferrer">{inner}</a> :
+            <div key={i} className="news-tile">{inner}</div>;
+          })}
+        </div>
+        <div className="news-carousel-nav">
+          <button className="nav-btn" onClick={() => scroll(-1)}>←</button>
+          <button className="nav-btn" onClick={() => scroll(1)}>→</button>
+        </div>
+      </div>
+    </section>);
+
+}
+
+const PARTNERS = [
+{ name: "Vanderbilt University", type: "Academic Partner", country: "USA" },
+
+{ name: "Institute of Primate Research", type: "Research Partner", country: "Kenya" },
+{ name: "Turkana Basin Institute", type: "Field Partner", country: "Kenya" },
+{ name: "Chan Zuckerberg Initiative", type: "Funder", country: "USA" },
+{ name: "National Institutes of Health", type: "Funder", country: "USA" },
+{ name: "UC Santa Barbara", type: "Academic Partner", country: "USA" }];
+
+
+function Partners() {
+  return (
+    <section id="partners">
+      <div className="partners-bg"></div>
+      <div className="section-label">Our Network</div>
+      <h2 className="section-title">Partners &amp; <em>Funders</em></h2>
+      <div className="divider"></div>
+      <p className="section-intro">
+        THGP is built on strong institutional partnerships spanning academia, government, and civil society across three continents.
+      </p>
+      <div className="partners-grid">
+        {PARTNERS.map((p, i) =>
+        <div className="partner-card" key={i}>
+            <div className="partner-logo-placeholder">logo · {p.name.split(" ")[0]}</div>
+            <div className="partner-name">{p.name}</div>
+            <div className="partner-type">{p.type}</div>
+            <div className="partner-country">{p.country}</div>
+          </div>
+        )}
+      </div>
+    </section>);
+
+}
+
+function Podcast() {
+  const [email, setEmail] = useState("");
+  const [notified, setNotified] = useState(false);
+  return (
+    <section id="podcast">
+      <div className="section-label">Audio</div>
+      <h2 className="section-title">The THGP <em>Podcast</em></h2>
+      <div className="divider"></div>
+      <div className="podcast-coming">
+        <div className="podcast-art">
+          <img src="uploads/IMG_2726.jpeg" alt="Traditional Turkana huts with mountains behind" />
+          <div className="podcast-art-stripes"></div>
+          <div className="podcast-art-icon">
+            <div className="podcast-art-triangle"></div>
+          </div>
+          <div className="podcast-art-label">Coming Soon</div>
+        </div>
+        <div className="podcast-info">
+          <div className="podcast-badge">Upcoming</div>
+          <p className="podcast-desc">A new podcast exploring the science, stories, and people behind the Turkana Health & Genomics Project. Each episode goes deep — into the field, the lab, and the community conversations that shape our research. We'll be speaking with researchers, Turkana community members, clinicians, and policy voices about what it means to do science at this frontier. 
+
+          </p>
+          {notified ?
+          <div className="form-success" style={{ maxWidth: 400 }}>You're on the list — we'll let you know when the first episode drops.</div> :
+
+          <div className="podcast-notify">
+              <input
+              type="email"
+              placeholder="your@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)} />
+            
+              <button onClick={() => email && setNotified(true)}>Notify me</button>
+            </div>
+          }
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Contact() {
+  const [form, setForm] = useState({ name: "", email: "", affil: "", message: "", interest: "" });
+  const [sent, setSent] = useState(false);
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleSubmit = (e) => {e.preventDefault();setSent(true);};
+  return (
+    <section id="contact">
+      <div className="section-label">Get in Touch</div>
+      <h2 className="section-title">Work With <em>Us</em></h2>
+      <div className="divider"></div>
+      <div className="contact-layout">
+        <div className="contact-info">
+          <p>We welcome new scientific collaborations and always appreciate feedback from our study participants. Whether you are interested in data access, fieldwork partnerships, or joining the team — reach out at <strong style={{ color: 'var(--sienna)' }}>turkanagenome@gmail.com</strong></p>
+          <div className="contact-details">
+            {[
+            ["Location", "Laikipia County, Kenya"],
+            ["Email", "turkanagenome@gmail.com"],
+            ["Data Access", "turkanahgp.com"],
+            ["Field Inquiries", "turkanagenome@gmail.com"]].
+            map(([l, v]) =>
+            <div key={l}>
+                <div className="contact-detail-label">{l}</div>
+                <div className="contact-detail-value">{v}</div>
+              </div>
+            )}
+          </div>
+        </div>
+        {sent ?
+        <div style={{ display: "flex", alignItems: "flex-start" }}>
+            <div className="form-success">
+              Thank you for reaching out. A member of our team will respond within 5 business days.
+            </div>
+          </div> :
+
+        <form onSubmit={handleSubmit}>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="name">Full Name</label>
+                <input id="name" name="name" placeholder="Dr. Jane Smith" value={form.name} onChange={handleChange} required />
+              </div>
+              <div className="form-group">
+                <label htmlFor="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="jane@university.edu" value={form.email} onChange={handleChange} required />
+              </div>
+            </div>
+            <div className="form-group">
+              <label htmlFor="affil">Institution / Affiliation</label>
+              <input id="affil" name="affil" placeholder="University or Organization" value={form.affil} onChange={handleChange} />
+            </div>
+            <div className="form-group">
+              <label htmlFor="interest">Area of Interest</label>
+              <select id="interest" name="interest" value={form.interest} onChange={handleChange} style={{ background: "rgba(232,213,176,0.06)", border: "1px solid rgba(232,213,176,0.2)", color: form.interest ? "#FAF4E8" : "rgba(232,213,176,0.3)", fontFamily: "Karla, sans-serif", fontSize: "15px", padding: "14px 16px", outline: "none" }}>
+                <option value="" disabled>Select an area…</option>
+                {RESEARCH_TOPICS.slice(1).map((t) => <option key={t} value={t} style={{ color: "#2E1D12", background: "#FAF4E8" }}>{t}</option>)}
+                <option value="Collaboration" style={{ color: "#2E1D12", background: "#FAF4E8" }}>General Collaboration</option>
+                <option value="Data Access" style={{ color: "#2E1D12", background: "#FAF4E8" }}>Data Access Request</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label htmlFor="message">Message</label>
+              <textarea id="message" name="message" placeholder="Tell us about your interest or inquiry…" value={form.message} onChange={handleChange} required></textarea>
+            </div>
+            <button type="submit" className="btn-primary" style={{ alignSelf: "flex-start", border: "none" }}>Send Message</button>
+          </form>
+        }
+      </div>
+    </section>);
+
+}
+
+function Footer() {
+  return (
+    <footer>
+      <div className="footer-logo">THGP<span>.</span></div>
+      <div className="footer-copy">© 2025 The Turkana Health &amp; Genomics Project · Vanderbilt &amp; UC Berkeley</div>
+      <div className="footer-links">
+        <a href="#">Data Policy</a>
+        <a href="#">Ethics</a>
+        <a href="#">Press</a>
+      </div>
+    </footer>);
+
+}
+
+function App() {
+  const [scrolled, setScrolled] = useState(false);
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--terracotta", tweaks.accentColor);
+    // derive rust as darker shade
+    document.documentElement.style.setProperty("--sienna", tweaks.accentColor);
+  }, [tweaks.accentColor]);
+
+  return (
+    <>
+      <Nav scrolled={scrolled} />
+      <Hero tweaks={tweaks} />
+      <About />
+      <Research />
+      <Team />
+      <Publications />
+      <News />
+      <Podcast />
+      <Partners />
+      <Contact />
+      <Footer />
+
+      <TweaksPanel>
+        <TweakSection label="Colors">
+          <TweakColor label="Accent Color" tweakKey="accentColor" />
+        </TweakSection>
+        <TweakSection label="Hero">
+          <TweakText label="Hero Headline" tweakKey="heroTitle" />
+          <TweakToggle label="Show Statistics Bar" tweakKey="showStats" />
+        </TweakSection>
+        <TweakSection label="Layout">
+          <TweakRadio label="Theme" tweakKey="theme" options={[{ label: "Warm", value: "warm" }, { label: "Cool", value: "cool" }, { label: "Neutral", value: "neutral" }]} />
+        </TweakSection>
+      </TweaksPanel>
+    </>);
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
